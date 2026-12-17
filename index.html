@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECJ Play</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{background:url('Background.jpg') no-repeat center center fixed;background-size:cover;color:#fff;font-family:Arial;text-align:center;padding:20px;min-height:100vh}
+.box{background:rgba(0,0,0,0.75);border-radius:20px;padding:20px}
+h1{font-size:34px} h1 span{color:#00ff88}
+button{background:#00ff88;border:0;padding:15px 30px;font-size:18px;font-weight:bold;border-radius:30px;margin:10px;color:#000}
+.sliders{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:20px}
+.slider{display:flex;flex-direction:column;align-items:center}
+input[type=range]{writing-mode:vertical-lr;direction:rtl;height:120px;accent-color:#00ff88}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>ECJ <span>PLAY</span></h1>
+<p>Amplificador Virtual - 12 Bandas</p>
+<input type="file" id="file" accept="audio/*"><br>
+<button onclick="playMusic()">▶ PLAY</button>
+<button onclick="stopMusic()">⏹ STOP</button>
+<audio id="audio" controls style="width:100%;margin-top:10px"></audio>
+<div class="sliders" id="eq"></div>
+</div>
+<script>
+let ctx,src,audio=document.getElementById('audio');
+let freqs=[31,62,125,250,500,1000,2000,4000,8000,12000,16000,18000];
+let box=document.getElementById('eq');
+freqs.forEach((f,i)=>{let d=document.createElement('div');d.className='slider';d.innerHTML=`<span>${f>=1000?f/1000+'K':f}</span><input type="range" min="-15" max="15" value="0" id="f${i}"><span id="v${i}">0dB</span>`;box.appendChild(d);});
+document.getElementById('file').addEventListener('change',e=>{audio.src=URL.createObjectURL(e.target.files[0]);});
+function playMusic(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();src=ctx.createMediaElementSource(audio);let prev=src;freqs.forEach((f,i)=>{let fl=ctx.createBiquadFilter();fl.type='peaking';fl.frequency.value=f;fl.Q.value=1;fl.gain.value=0;prev.connect(fl);prev=fl;document.getElementById('f'+i).addEventListener('input',e=>{fl.gain.value=e.target.value;document.getElementById('v'+i).textContent=e.target.value+'dB';});});prev.connect(ctx.destination);}ctx.resume();audio.play();}
+function stopMusic(){audio.pause();}
+</script>
+</body>
+</html>
